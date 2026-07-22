@@ -200,7 +200,7 @@ Before generating TypeScript/React/Next.js code:
 | `HARD-RULES.md` | All [HARD RULE]s in one page — compaction recovery, CLAUDE.md embedding, hook injection |
 | `typescript-core.md` | Narrowing, unions, generics, utility types, inference, `unknown` vs `any`, `as const`, `satisfies` |
 | `react-typescript-patterns.md` | Props, children, events, refs (19 ref-as-prop / 18 forwardRef), hooks, context |
-| `nextjs-typescript.md` | App Router types, params, searchParams, Server Actions, RSC boundaries, metadata |
+| `nextjs-typescript.md` | App Router types, params, searchParams, Server Actions, RSC boundaries, Cache Components (16), proxy.ts, metadata |
 | `component-patterns.md` | Discriminated union Props, compound components, controlled/uncontrolled, polymorphic |
 | `data-fetching-and-api-types.md` | Fetch typing, Zod validation, TanStack Query, safe response handling |
 | `forms-and-validation.md` | Form state, Zod, react-hook-form, Server Actions, progressive enhancement |

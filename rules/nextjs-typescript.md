@@ -10,7 +10,7 @@
 
 This file targets **Next.js 15+** (App Router). Key version differences:
 - **15+**: `params` and `searchParams` are `Promise` — must `await`
-- **16+**: Cache Components with `"use cache"` directive; `middleware.ts` renamed to `proxy.ts` (Node.js runtime)
+- **16+**: Cache Components with `"use cache"` directive (opt-in via `cacheComponents: true`); `middleware.ts` renamed to `proxy.ts` (Node.js runtime)
 - **14**: `params` is a plain object (no await needed)
 
 When version is ambiguous, **ask the user**.
@@ -37,6 +37,19 @@ export default async function Page({ params, searchParams }: PageProps) {
 ```
 
 **Common bug**: Not awaiting params in Next.js 15+ → type error or runtime failure.
+
+### Generated route type helpers (15.5+) [DEFAULT]
+
+Next.js generates global, route-string-typed helpers — prefer them over hand-written Props interfaces:
+
+```tsx
+// No import — globally available, keys typed from the actual route
+export default async function Page(props: PageProps<'/blog/[slug]'>) {
+  const { slug } = await props.params   // slug: string, typo in route string = type error
+}
+```
+
+`LayoutProps<'/dashboard'>` and `RouteContext<'/api/users/[id]'>` cover layouts and Route Handlers.
 
 ---
 
@@ -147,6 +160,42 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 ---
 
+## Cache Components (Next.js 16) [DEFAULT for 16+]
+
+With `cacheComponents: true` in `next.config.ts`, **nothing is cached implicitly** — dynamic code runs per-request until you opt in with `'use cache'`:
+
+```tsx
+import { cacheLife, cacheTag } from 'next/cache'
+
+async function getPosts() {
+  'use cache'          // works at function, component, or file level
+  cacheLife('hours')   // profile: seconds | minutes | hours | days | weeks | max | custom
+  cacheTag('posts')    // enables targeted invalidation
+  const res = await fetch('https://api.example.com/posts')
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return postsSchema.parse(await res.json())
+}
+```
+
+Arguments and closed-over values automatically form the cache key — different args, different entry.
+
+**Invalidation — prefer tags over paths**:
+
+| API | Where | Behavior |
+|-----|-------|----------|
+| `revalidateTag('posts', 'max')` | anywhere | SWR — serves stale, refreshes in background. 16 requires the 2nd argument |
+| `updateTag('posts')` | Server Actions only | expires + refreshes immediately — read-your-own-writes |
+| `revalidatePath('/blog')` | anywhere | blunt path-level invalidation |
+
+**PPR rule**: components reading runtime APIs (`cookies()`, `headers()`, `searchParams`) must sit inside `<Suspense>`, or the build fails with "Uncached data was accessed outside of `<Suspense>`". If a cached function needs a runtime value, extract it first and pass it as an argument — it joins the cache key:
+
+```tsx
+async function Profile() {
+  const sessionId = (await cookies()).get('session')?.value
+  return <CachedProfile sessionId={sessionId} />   // runtime read outside the cache
+}
+```
+
 ## Common Bug Patterns
 
 - Not awaiting `params`/`searchParams` (Next.js 15+)
@@ -166,6 +215,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 - [ ] `"use client"` only where needed, as deep as possible
 - [ ] Cross-boundary Props are RSC-serializable (no plain callbacks or class instances)
 - [ ] `import 'server-only'` on sensitive modules
+- [ ] 16+: caching is explicit `'use cache'` opt-in; runtime APIs wrapped in `<Suspense>`; mutations needing immediate reads use `updateTag`
 
 ---
 

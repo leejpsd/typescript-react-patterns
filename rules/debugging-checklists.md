@@ -152,7 +152,7 @@ function List({ items }: { items: Item[] }) {
 | Is data copied into useState? | Remove the copy — let query own it. See `anti-patterns.md` §6 |
 | Is staleTime too high? | Lower it, or invalidate explicitly after mutations |
 | Is the component reading from the right cache key? | Verify query key factory matches |
-| Server Component cache stale? | Use `revalidateTag()` or `revalidatePath()` |
+| Server Component cache stale? | `revalidateTag(tag, 'max')` / `revalidatePath()`; for immediate read-your-writes in a Server Action → `updateTag(tag)` (Next.js 16) |
 | Closure capturing old state? | Use updater `setState(prev => ...)` or ref |
 
 ---
