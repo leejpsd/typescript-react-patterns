@@ -14,7 +14,7 @@
 | Complex local logic | `useReducer` | Multiple related transitions |
 | Shared UI state (theme, sidebar) | Zustand or Context | Multiple components need it |
 | Server/async data | TanStack Query | Data from API, needs caching/sync |
-| Form state | react-hook-form | Complex forms with validation |
+| Form state | react-hook-form / React 19 form Actions | RHF for rich client validation; `useActionState` + uncontrolled inputs for server-submitted forms |
 | URL-shareable state (filters, page) | `searchParams` | Must survive refresh, be shareable |
 
 ### [HARD RULE] Do NOT copy server data into client state
@@ -123,9 +123,13 @@ const useCartStore = create<CartState>()(
     {
       name: 'cart-storage',  // localStorage key
       // ⚠️ Stored data is unvalidated — parse on read if shape may change
-      version: 1,
+      version: 2,
       migrate: (persisted, version) => {
-        // Handle schema migrations between versions
+        // v1 → v2: `qty` was renamed to `quantity`
+        if (version < 2) {
+          const v1 = persisted as { items: Array<{ id: string; qty: number }> }
+          return { items: v1.items.map(({ qty, ...item }) => ({ ...item, quantity: qty })) }
+        }
         return persisted as CartState
       },
     }
@@ -172,17 +176,7 @@ function ProductFilters() {
 }
 ```
 
----
-
-## Safe Recommendation Template
-
-When helping with state management:
-1. Is this server data? → TanStack Query (never useState)
-2. Should it be in the URL? → searchParams or nuqs
-3. Multiple components need it? → How often does it change?
-   - Rarely (theme, locale) → Context
-   - Often (cart, notifications) → Zustand with selectors
-4. Local to one component? → useState or useReducer
+**Setup (nuqs v2)**: the app must be wrapped in an adapter — e.g. `<NuqsAdapter>` from `nuqs/adapters/next/app` in the root layout. Without it, `useQueryState` throws at runtime.
 
 ---
 
@@ -264,7 +258,9 @@ function ProductListPage() {
 ### Zustand selector returning new object
 
 ```ts
-// ❌ Creates new object every call → component re-renders every time
+// ❌ New object every call — Zustand v5 (built on useSyncExternalStore) doesn't
+// just re-render: it throws "The result of getSnapshot should be cached" /
+// "Maximum update depth exceeded"
 const { items, total } = useCartStore(s => ({
   items: s.items,
   total: s.items.reduce((sum, i) => sum + i.price, 0),
@@ -296,7 +292,8 @@ function ThemeProvider({ children }: { children: React.ReactNode }) {
   // { theme, setTheme } is a new object every render
 }
 
-// ✅ Memoize the value
+// ✅ Memoize the value (in React Compiler projects this is automatic —
+// the manual useMemo matters for non-compiled codebases)
 function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const value = useMemo(() => ({ theme, setTheme }), [theme])

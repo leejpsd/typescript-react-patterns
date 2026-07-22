@@ -75,7 +75,7 @@ class HttpError extends Error {
 
 function userQueryOptions(id: string) {
   return queryOptions({
-    queryKey: ['users', 'detail', id] as const,
+    queryKey: userKeys.detail(id),  // key factory below — never hardcode keys
     queryFn: async () => {
       const res = await fetch(`/api/users/${id}`)
       if (!res.ok) throw new HttpError(res.status)
@@ -100,7 +100,7 @@ await queryClient.prefetchQuery(userQueryOptions(id))
 queryClient.setQueryData(userQueryOptions(id).queryKey, updatedUser)
 
 // Invalidation
-queryClient.invalidateQueries({ queryKey: ['users'] })  // all user queries
+queryClient.invalidateQueries({ queryKey: userKeys.all() })  // all user queries
 ```
 
 ### Query Key Factory [DEFAULT]
@@ -123,7 +123,10 @@ function userListQueryOptions(filters?: UserFilters) {
   return queryOptions({
     queryKey: userKeys.list(filters ?? {}),
     queryFn: async () => {
-      const res = await fetch(`/api/users?${new URLSearchParams(filters as any)}`)
+      const params = new URLSearchParams(
+        Object.entries(filters ?? {}).map(([k, v]) => [k, String(v)])
+      )
+      const res = await fetch(`/api/users?${params}`)
       if (!res.ok) throw new Error(`Failed: ${res.status}`)
       return z.array(userSchema).parse(await res.json())
     },
@@ -135,7 +138,9 @@ function useUserNames() {
   return useQuery({
     ...userListQueryOptions(),
     select: (users): string[] => users.map(u => u.name),
-    // Memoized — only recalculates when source data changes
+    // Note: select re-runs when data OR the function identity changes.
+    // An inline arrow runs every render — extract to a module-level fn
+    // (or useCallback) if the transform is expensive.
   })
 }
 ```
@@ -240,11 +245,42 @@ interface CursorResponse<T> {
 }
 ```
 
-### Real-World: Paginated List with TanStack Query
+### Infinite scroll — useInfiniteQuery (v5)
 
 ```tsx
+const feedSchema = z.object({
+  data: z.array(userSchema),
+  nextCursor: z.string().nullable(),
+  hasMore: z.boolean(),
+})
+
+function useUserFeed() {
+  return useInfiniteQuery({
+    queryKey: [...userKeys.lists(), 'infinite'] as const,
+    queryFn: async ({ pageParam }) => {
+      const res = await fetch(`/api/users/feed?cursor=${pageParam ?? ''}`)
+      if (!res.ok) throw new Error(`Failed: ${res.status}`)
+      return feedSchema.parse(await res.json())
+    },
+    initialPageParam: null as string | null,  // required in v5
+    getNextPageParam: (last) => (last.hasMore ? last.nextCursor : undefined),
+  })
+}
+
+// Rendering: data.pages is CursorResponse[] — flatten it
+const { data, fetchNextPage, hasNextPage, isFetchingNextPage } = useUserFeed()
+const users = data?.pages.flatMap(p => p.data) ?? []
+```
+
+### Real-World: Paginated List with TanStack Query
+
+Use `useQuery` + `placeholderData: keepPreviousData` — the previous page stays visible while the next loads. (A `useSuspenseQuery` keyed by page would suspend and unmount the whole list on every page change; suspense hooks don't support `placeholderData` — if you need suspense + pagination, wrap `setPage` in `startTransition` instead.)
+
+```tsx
+import { keepPreviousData } from '@tanstack/react-query'
+
 function useUsers(page: number, pageSize = 20) {
-  return useSuspenseQuery(
+  return useQuery(
     queryOptions({
       queryKey: userKeys.list({ page, pageSize }),
       queryFn: async () => {
@@ -253,17 +289,21 @@ function useUsers(page: number, pageSize = 20) {
         return paginatedUsersSchema.parse(await res.json())
       },
       staleTime: 30_000,
+      placeholderData: keepPreviousData,
     })
   )
 }
 
 function UserListPage() {
   const [page, setPage] = useState(1)
-  const { data } = useUsers(page)
+  const { data, isPending, isError, isPlaceholderData } = useUsers(page)
+
+  if (isPending) return <ListSkeleton />
+  if (isError) return <div role="alert">Failed to load users.</div>
 
   return (
     <>
-      <ul>
+      <ul style={{ opacity: isPlaceholderData ? 0.6 : 1 }}>
         {data.data.map(user => (
           <li key={user.id}>
             <span>{user.name}</span>
