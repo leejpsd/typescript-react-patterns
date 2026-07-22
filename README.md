@@ -90,6 +90,19 @@ typescript-react-patterns/
 └── LICENSE
 ```
 
+## Version Coverage
+
+Last currency sweep: **July 2026**. The content documents:
+
+| Area | Baseline |
+|------|----------|
+| React | **19.x-first** — ref as prop, `<Context>` provider syntax, `use()`; **19.2** `useEffectEvent` + `<Activity>`; React 18 variants kept and marked as legacy; React Compiler 1.0 awareness |
+| Next.js | **15+** (async `params`, generated `PageProps<'/route'>` helpers) and **16** (Cache Components `'use cache'` / `cacheLife` / `updateTag`, `proxy.ts` on the Node runtime) |
+| TypeScript | 5.5+ in examples (inferred type predicates, `NoInfer`, const type params); version notes through **6.0** and the Go-native **7.0** |
+| Libraries | Zod 4 (`z.email()`, `z.flattenError()`), TanStack Query v5, Zustand v5, react-hook-form 7, nuqs v2 |
+
+Version-dependent rules are labeled in place (e.g. `forwardRef` — React 18 codebases only; Edge-runtime middleware — Next.js ≤15).
+
 ## What Makes This Different
 
 Most frontend skills stop at generic TypeScript tips. This one is intentionally stronger on React and Next.js, where coding agents most often make costly mistakes: props design, effects, state ownership, server/client boundaries, `searchParams`, Server Actions, hydration, serialization, and review-time architecture tradeoffs.
@@ -107,6 +120,7 @@ It is designed not just to suggest patterns, but to help an agent make safer dec
 | Rule classification | ❌ | ✅ [HARD RULE] / [DEFAULT] / [SITUATIONAL] |
 | Generation + review checklists | ❌ | ✅ Separate checklists in SKILL.md |
 | Compaction recovery | ❌ | ✅ HARD-RULES.md digest + re-read instructions |
+| Version currency | Often frozen at React 18 | ✅ React 19.2 / Next.js 16 / Zod 4 / TS 7 baseline, legacy paths labeled |
 
 ## Surviving Context Compaction
 

@@ -95,6 +95,19 @@ typescript-react-patterns/
 └── LICENSE
 ```
 
+## 버전 커버리지
+
+마지막 최신화: **2026년 7월**. 문서가 다루는 기준선:
+
+| 영역 | 기준 |
+|------|------|
+| React | **19.x 우선** — ref를 일반 prop으로, `<Context>` 프로바이더 문법, `use()`; **19.2**의 `useEffectEvent` + `<Activity>`; React 18 방식은 legacy로 라벨링해 유지; React Compiler 1.0 인식 |
+| Next.js | **15+** (async `params`, 생성형 `PageProps<'/route'>` 헬퍼) 및 **16** (Cache Components `'use cache'` / `cacheLife` / `updateTag`, Node 런타임의 `proxy.ts`) |
+| TypeScript | 예제는 5.5+ 기준 (inferred type predicates, `NoInfer`, const type params); **6.0**과 Go 네이티브 **7.0**까지 버전 노트 |
+| 라이브러리 | Zod 4 (`z.email()`, `z.flattenError()`), TanStack Query v5, Zustand v5, react-hook-form 7, nuqs v2 |
+
+버전 의존 규칙은 해당 위치에 라벨로 명시됩니다 (예: `forwardRef` — React 18 전용, Edge 런타임 middleware — Next.js 15 이하).
+
 ## 무엇이 다른가
 
 대부분의 프론트엔드 skill은 TypeScript 팁 모음에 머무르지만, 이 skill은 React와 Next.js에서 에이전트가 실제로 자주 틀리는 지점을 더 깊게 다룹니다. Props 설계, effect 안정성, 상태 소유권, server/client boundary, `searchParams`, Server Actions, hydration, serialization, 그리고 리뷰 단계의 아키텍처 판단까지 실무 관점에서 다룹니다.
@@ -112,6 +125,7 @@ typescript-react-patterns/
 | 규칙 분류              | ❌             | ✅ [HARD RULE] / [DEFAULT] / [SITUATIONAL]                     |
 | 생성 + 리뷰 체크리스트 | ❌             | ✅ `SKILL.md`에 별도 제공                                      |
 | compaction 복구        | ❌             | ✅ HARD-RULES.md 다이제스트 + 재독 지시                        |
+| 버전 최신성            | React 18에 멈춤 | ✅ React 19.2 / Next.js 16 / Zod 4 / TS 7 기준, legacy 경로 라벨링 |
 
 ## Context Compaction에서 살아남기
 
