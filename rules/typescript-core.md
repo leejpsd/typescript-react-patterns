@@ -306,16 +306,21 @@ const status = 'success'  // literal type 'success'
 const config = { status: 'success' } as const
 ```
 
-### 2. Generic function returns unknown
+### 2. Generic with no inference source
 
-**Symptom**: Return type is `unknown` or `{}` instead of the expected type.
+**Symptom**: `T` resolves to `unknown`, or the function silently returns unchecked data.
 ```ts
-// ❌ T has no constraint — TS can't infer structure
-function first<T>(items: T[]): T { return items[0] }
-const name = first(['a', 'b']).toUpperCase()  // might error if T is unknown
+// ❌ T appears only in the return type — nothing infers it
+function parseJson<T>(raw: string): T {
+  return JSON.parse(raw)  // returns any; caller picks T freely — a disguised `as`
+}
+const user = parseJson<User>(raw)  // compiles, nothing verified
 
-// ✅ Constrain or let inference flow from usage
-function first<T extends string>(items: T[]): T { return items[0] }
+// ✅ Give T an inference source and validate at the boundary
+function parseJson<T>(raw: string, schema: z.ZodType<T>): T {
+  return schema.parse(JSON.parse(raw))
+}
+const user = parseJson(raw, userSchema)  // T inferred from schema, runtime-checked
 ```
 
 ### 3. Readonly array passed to mutable parameter

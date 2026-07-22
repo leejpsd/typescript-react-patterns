@@ -66,12 +66,19 @@ if (!result.success) {
 ```ts
 import { queryOptions } from '@tanstack/react-query'
 
+// Typed HTTP error — lets retry/error logic read the status
+class HttpError extends Error {
+  constructor(public status: number) {
+    super(`HTTP ${status}`)
+  }
+}
+
 function userQueryOptions(id: string) {
   return queryOptions({
     queryKey: ['users', 'detail', id] as const,
     queryFn: async () => {
       const res = await fetch(`/api/users/${id}`)
-      if (!res.ok) throw new Error(`Failed: ${res.status}`)
+      if (!res.ok) throw new HttpError(res.status)
       return userSchema.parse(await res.json())
     },
     staleTime: 5 * 60_000,
@@ -285,29 +292,29 @@ function UserListPage() {
 **Tradeoff**: More explicit error handling code, but prevents silent failures and improves UX.
 
 ```ts
-// TanStack Query error handling with typed errors
+// TanStack Query error handling with typed errors.
+// fetch() never throws a Response — the queryFn must throw something carrying
+// the status (HttpError above), or this predicate can never match.
 const userQuery = useQuery({
   ...userQueryOptions(id),
   retry: (failureCount, error) => {
     // Don't retry on 4xx (client errors)
-    if (error instanceof Response && error.status >= 400 && error.status < 500) {
+    if (error instanceof HttpError && error.status >= 400 && error.status < 500) {
       return false
     }
     return failureCount < 3
   },
 })
 
-// Error boundary integration
+// Error state with retry — refetch comes from the hook itself
 function UserProfile({ id }: { id: string }) {
-  const { data, error, isError } = useQuery(userQueryOptions(id))
+  const { data, isError, refetch } = useQuery(userQueryOptions(id))
 
   if (isError) {
     return (
       <div role="alert">
         <p>Failed to load user profile.</p>
-        <button onClick={() => queryClient.refetchQueries(userKeys.detail(id))}>
-          Retry
-        </button>
+        <button onClick={() => refetch()}>Retry</button>
       </div>
     )
   }

@@ -54,17 +54,16 @@ const user = userSchema.parse(await res.json())
 
 ## 3. Enum Overuse [DEFAULT violation]
 
-**Symptom**: Unexpected runtime values, tree-shaking issues, TypeScript-specific lock-in.  
-**Root cause**: `enum` generates runtime JavaScript objects. Numeric enums allow out-of-range values.  
-**Consequence**: Bundle bloat, runtime surprises, can't be used in `.js` files.
+**Symptom**: Runtime enum objects in the bundle, friction with modern toolchains.  
+**Root cause**: `enum` emits runtime JavaScript and is non-erasable TypeScript-specific syntax.  
+**Consequence**: Bundle bloat, banned under `erasableSyntaxOnly` (TS 5.8+) and Node.js type stripping, can't be used in `.js` files.
 
 ```ts
-// ❌ Numeric enum — allows ANY number at runtime
+// ❌ enum — emits a runtime object, breaks tree-shaking, non-erasable syntax
 enum Status { Idle, Loading, Success, Error }
-const s: Status = 999  // no error!
-
-// ❌ String enum — generates runtime object, breaks tree-shaking
 enum Color { Red = 'RED', Blue = 'BLUE' }
+// Note: since TS 5.0 all enums are union enums — `const s: Status = 999` is a
+// compile error now, so out-of-range values are NOT the reason to avoid enums
 
 // ✅ Union literal — zero runtime, exhaustive checking works
 type Status = 'idle' | 'loading' | 'success' | 'error'

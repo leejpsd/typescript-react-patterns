@@ -96,9 +96,9 @@ if (!user) { console.error(`User ${id} not found`); return null }
 const inputRef = useRef<HTMLInputElement>(null)
 const focus = () => { inputRef.current?.focus() }  // safe optional chain
 
-// API data with loading state
-const { data, isLoading } = useQuery(userQueryOptions(id))
-if (isLoading) return <Skeleton />
+// API data with loading state (isPending is the v5 discriminant)
+const { data, isPending } = useQuery(userQueryOptions(id))
+if (isPending) return <Skeleton />
 if (!data) return <NotFound />
 // data is narrowed to User below
 ```

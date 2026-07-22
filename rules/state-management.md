@@ -202,7 +202,8 @@ function ProductListPage() {
   const [category, setCategory] = useQueryState('category')
 
   // Server state — derived from URL state
-  const { data, isLoading } = useSuspenseQuery(
+  // (no isLoading here — suspense hooks never surface it; the Suspense boundary handles loading)
+  const { data } = useSuspenseQuery(
     queryOptions({
       queryKey: productKeys.list({ page, sort, category }),
       queryFn: () => fetchProducts({ page, sort, category }),

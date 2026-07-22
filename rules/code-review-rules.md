@@ -185,23 +185,28 @@ function UserProfile({ userId }: { userId: string }) {
   return <Profile user={data} />  // data might be undefined
 }
 
-// ✅ Handle all states
+// ✅ Handle all states — isPending/isError are the v5 discriminants that narrow data
+// (isLoading is a derived flag and does NOT narrow)
 function UserProfile({ userId }: { userId: string }) {
-  const { data, isLoading, isError, error } = useQuery(userQueryOptions(userId))
+  const { data, isPending, isError, refetch } = useQuery(userQueryOptions(userId))
 
-  if (isLoading) return <ProfileSkeleton />
+  if (isPending) return <ProfileSkeleton />
   if (isError) return (
     <div role="alert">
       <p>Failed to load profile.</p>
-      <button onClick={() => queryClient.refetchQueries(userKeys.detail(userId))}>
-        Retry
-      </button>
+      <button onClick={() => refetch()}>Retry</button>
     </div>
   )
-  return <Profile user={data} />
+  return <Profile user={data} />  // data narrowed to User
 }
 
-// ✅ Or use Suspense + Error Boundary (cleaner)
+// ✅ Or Suspense + Error Boundary — requires useSuspenseQuery
+// (v5 useQuery cannot suspend; the `suspense` option was removed)
+function UserProfile({ userId }: { userId: string }) {
+  const { data } = useSuspenseQuery(userQueryOptions(userId))
+  return <Profile user={data} />  // User, never undefined
+}
+
 function UserProfilePage({ userId }: { userId: string }) {
   return (
     <ErrorBoundary fallback={<ErrorState />}>
