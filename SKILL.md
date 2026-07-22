@@ -26,7 +26,7 @@ A structured reference for AI coding agents assisting frontend engineers with Ty
 2. **Runtime validation needed?** Static types do NOT validate API responses, URL params, form data, or localStorage. Data crossing a trust boundary requires Zod or equivalent.
 3. **App Router or Pages Router?** Patterns differ significantly. If unclear, ask.
 4. **TypeScript version?** `satisfies` requires 5.0+. Check before suggesting version-dependent features.
-5. **Next.js version?** `params` is a `Promise` in 15+. Caching model changed in 16+.
+5. **Next.js version?** `params` is a `Promise` in 15+. Caching model changed in 16+ (`"use cache"`), and 16 renames `middleware.ts` → `proxy.ts` (Node runtime).
 
 ### Assumptions the agent must NOT make:
 

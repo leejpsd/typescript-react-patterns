@@ -10,7 +10,7 @@
 
 This file targets **Next.js 15+** (App Router). Key version differences:
 - **15+**: `params` and `searchParams` are `Promise` — must `await`
-- **16+**: Cache Components with `"use cache"` directive
+- **16+**: Cache Components with `"use cache"` directive; `middleware.ts` renamed to `proxy.ts` (Node.js runtime)
 - **14**: `params` is a plain object (no await needed)
 
 When version is ambiguous, **ask the user**.
@@ -235,17 +235,25 @@ function BookmarkButton({ productId, isBookmarked }: BookmarkButtonProps) {
 
 ---
 
-## Edge Runtime / Middleware [SITUATIONAL]
+## Proxy (formerly Middleware) [SITUATIONAL]
 
-**When to use**: Auth checks, redirects, headers, geolocation-based routing.  
-**Tradeoff**: Edge functions have a limited API surface (no Node.js filesystem, limited npm packages).
+**When to use**: Auth checks, redirects, headers, geolocation-based routing.
+
+**Next.js 16 renamed `middleware.ts` → `proxy.ts`.** Same role — an explicit network boundary in front of routes — but the runtime changed:
+
+| Version | File | Runtime | Node.js APIs |
+|---------|------|---------|--------------|
+| ≤ 15 | `middleware.ts` | Edge | ❌ Web APIs only |
+| 16+ | `proxy.ts` | Node.js (not configurable, Edge unsupported) | ✅ |
+
+Codemod: `npx @next/codemod middleware-to-proxy`. `middleware.ts` still works in 16 but is deprecated.
 
 ```tsx
-// middleware.ts — runs on Edge runtime by default
+// proxy.ts (Next.js 16) — for ≤15 name it middleware.ts and export `middleware`
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const token = request.cookies.get('session')?.value
 
   if (!token && request.nextUrl.pathname.startsWith('/dashboard')) {
@@ -265,7 +273,7 @@ export const config = {
 }
 ```
 
-**[HARD RULE]**: Middleware cannot use Node.js APIs (`fs`, `crypto.createHash`, etc.). Use Web APIs only.
+**[HARD RULE]**: `middleware.ts` (≤15, Edge runtime) cannot use Node.js APIs (`fs`, `crypto.createHash`, etc.) — Web APIs only. In 16+ `proxy.ts` runs on Node so that restriction is gone; keep it thin anyway — heavy work belongs in Route Handlers or Server Components.
 
 ---
 

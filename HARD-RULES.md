@@ -52,7 +52,8 @@ Source: `rules/nextjs-typescript.md`
   callbacks and class instances can't cross; `Date`, `Map`, `Set`, TypedArrays,
   and Promises can. Pages Router `getServerSideProps` is stricter — JSON only.
 - Protect server-only modules with `import 'server-only'`.
-- Middleware runs on Web APIs only — no Node.js APIs.
+- `middleware.ts` (≤15) runs on the Edge runtime — Web APIs only, no Node.js APIs.
+  Next.js 16 renames it `proxy.ts` (export `proxy`) and runs it on Node.js.
 
 ## Hydration
 
