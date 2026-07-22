@@ -69,6 +69,7 @@ Compatible with Claude Code, Cursor, Codex, Gemini CLI, and any agent reading `S
 ```
 typescript-react-patterns/
 ├── SKILL.md                                ← Hub: agent rules, decision guide, checklists
+├── HARD-RULES.md                           ← Every [HARD RULE] on one page (compaction survival kit)
 ├── rules/                                  ← Pattern references (loaded on demand)
 │   ├── typescript-core.md                     Narrowing, unions, generics, utility types, as const, satisfies
 │   ├── react-typescript-patterns.md           Props, children, events, hooks, context, forwardRef
@@ -105,6 +106,45 @@ It is designed not just to suggest patterns, but to help an agent make safer dec
 | Code review heuristics | ❌ | ✅ Risk vs preference, comment templates |
 | Rule classification | ❌ | ✅ [HARD RULE] / [DEFAULT] / [SITUATIONAL] |
 | Generation + review checklists | ❌ | ✅ Separate checklists in SKILL.md |
+| Compaction recovery | ❌ | ✅ HARD-RULES.md digest + re-read instructions |
+
+## Surviving Context Compaction
+
+Long agent sessions get compacted, and skill content loaded early is often
+summarized away mid-task. Three layers deal with this:
+
+1. **Disk is the source of truth.** Compaction unloads content; it never destroys
+   it. `SKILL.md` is a thin router, so recovery costs one file read — and it
+   explicitly instructs agents to re-read the relevant rules file after compaction
+   instead of answering from the summary.
+2. **`HARD-RULES.md` is the survival kit.** Every [HARD RULE] compressed to one
+   page, with pointers back to the source files. Small enough to stay in context
+   permanently.
+3. **Optional: re-inject automatically.** Paste `HARD-RULES.md` into your
+   project's `CLAUDE.md`, or add a Claude Code `SessionStart` hook so it comes
+   back on its own whenever a session resumes from compaction. In
+   `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat .claude/skills/typescript-react-patterns/HARD-RULES.md"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`SessionStart` hook stdout is added to the agent's context, so the hard rules
+re-enter the conversation the moment the summary replaces them.
 
 ## Each File Contains
 

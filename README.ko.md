@@ -73,6 +73,7 @@ Claude Code, Cursor, Codex, Gemini CLI, 그리고 `SKILL.md`를 읽을 수 있�
 ```text
 typescript-react-patterns/
 ├── SKILL.md                                ← 허브: 에이전트 규칙, 의사결정 가이드, 체크리스트
+├── HARD-RULES.md                           ← 모든 [HARD RULE]을 한 페이지로 (compaction 생존 키트)
 ├── rules/                                  ← 패턴 레퍼런스 모음 (필요할 때 로드)
 │   ├── typescript-core.md                     narrowing, unions, generics, utility types, as const, satisfies
 │   ├── react-typescript-patterns.md           Props, children, events, hooks, context, forwardRef
@@ -110,6 +111,42 @@ typescript-react-patterns/
 | 코드 리뷰 휴리스틱     | ❌             | ✅ risk vs preference, comment templates 제공                  |
 | 규칙 분류              | ❌             | ✅ [HARD RULE] / [DEFAULT] / [SITUATIONAL]                     |
 | 생성 + 리뷰 체크리스트 | ❌             | ✅ `SKILL.md`에 별도 제공                                      |
+| compaction 복구        | ❌             | ✅ HARD-RULES.md 다이제스트 + 재독 지시                        |
+
+## Context Compaction에서 살아남기
+
+에이전트 세션이 길어지면 컨텍스트가 압축(compaction)되고, 세션 초반에 로드된
+skill 내용은 작업 도중 요약으로 대체되곤 합니다. 세 겹으로 대응합니다.
+
+1. **디스크가 원본입니다.** compaction은 내용을 언로드할 뿐 파괴하지 않습니다.
+   `SKILL.md`는 얇은 라우터라 복구 비용이 파일 하나 재독 수준이고, 압축 이후에는
+   요약만 보고 답하지 말고 해당 rules 파일을 다시 읽으라는 지시가 명시되어 있습니다.
+2. **`HARD-RULES.md`는 생존 키트입니다.** 모든 [HARD RULE]을 원본 파일 포인터와
+   함께 한 페이지로 압축했습니다. 컨텍스트에 상주시켜도 부담 없는 크기입니다.
+3. **선택: 자동 재주입.** `HARD-RULES.md`를 프로젝트 `CLAUDE.md`에 붙여넣거나,
+   Claude Code의 `SessionStart` 훅을 걸어 compaction 후 세션이 재개될 때마다
+   자동으로 다시 들어오게 할 수 있습니다. `.claude/settings.json`에:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat .claude/skills/typescript-react-patterns/HARD-RULES.md"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+`SessionStart` 훅의 stdout은 에이전트 컨텍스트에 추가되므로, 요약이 규칙을
+밀어내는 순간 하드 룰이 대화에 다시 들어옵니다.
 
 ## 각 파일이 담고 있는 것
 

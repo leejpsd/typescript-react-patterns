@@ -43,6 +43,14 @@ A structured reference for AI coding agents assisting frontend engineers with Ty
 - Mark unstable or version-dependent patterns as such
 - Distinguish: **[HARD RULE]** (violating causes bugs) / **[DEFAULT]** (override with reason) / **[SITUATIONAL]** (depends on context)
 
+### After context compaction:
+
+If this session was compacted and the rules content survives only as a summary:
+
+1. Do NOT answer from the summary — it drops the reasoning, examples, and edge cases.
+2. Re-read the relevant file from the Decision Guide below before continuing. One file read is enough; this hub is deliberately thin so recovery is cheap.
+3. If mid-task and unsure which file applies, re-read `HARD-RULES.md` first — every non-negotiable rule in compressed form.
+
 ---
 
 ## Decision Guide
@@ -188,6 +196,7 @@ Before generating TypeScript/React/Next.js code:
 
 | File | Scope |
 |------|-------|
+| `HARD-RULES.md` | All [HARD RULE]s in one page — compaction recovery, CLAUDE.md embedding, hook injection |
 | `typescript-core.md` | Narrowing, unions, generics, utility types, inference, `unknown` vs `any`, `as const`, `satisfies` |
 | `react-typescript-patterns.md` | Props, children, events, hooks, context, forwardRef |
 | `nextjs-typescript.md` | App Router types, params, searchParams, Server Actions, RSC boundaries, metadata |
