@@ -1,4 +1,4 @@
-# typescript-react-patterns
+# typescript-react-nextjs-patterns
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8+-3178C6?logo=typescript&logoColor=white)
@@ -60,10 +60,10 @@ Agent: type State<T> =
 
 ```bash
 # 전역 설치 (모든 프로젝트)
-git clone https://github.com/leejpsd/typescript-react-patterns.git ~/.claude/skills/typescript-react-patterns
+git clone https://github.com/leejpsd/typescript-react-nextjs-patterns.git ~/.claude/skills/typescript-react-nextjs-patterns
 
 # 프로젝트 전용 설치
-git clone https://github.com/leejpsd/typescript-react-patterns.git .claude/skills/typescript-react-patterns
+git clone https://github.com/leejpsd/typescript-react-nextjs-patterns.git .claude/skills/typescript-react-nextjs-patterns
 ```
 
 Claude Code, Cursor, Codex, Gemini CLI, 그리고 `SKILL.md`를 읽을 수 있는 모든 에이전트에서 사용할 수 있습니다.
@@ -71,7 +71,7 @@ Claude Code, Cursor, Codex, Gemini CLI, 그리고 `SKILL.md`를 읽을 수 있�
 ## 구조
 
 ```text
-typescript-react-patterns/
+typescript-react-nextjs-patterns/
 ├── SKILL.md                                ← 허브: 에이전트 규칙, 의사결정 가이드, 체크리스트
 ├── HARD-RULES.md                           ← 모든 [HARD RULE]을 한 페이지로 (compaction 생존 키트)
 ├── rules/                                  ← 패턴 레퍼런스 모음 (필요할 때 로드)
@@ -150,7 +150,7 @@ skill 내용은 작업 도중 요약으로 대체되곤 합니다. 세 겹으로
         "hooks": [
           {
             "type": "command",
-            "command": "cat .claude/skills/typescript-react-patterns/HARD-RULES.md"
+            "command": "cat .claude/skills/typescript-react-nextjs-patterns/HARD-RULES.md"
           }
         ]
       }

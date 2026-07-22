@@ -1,4 +1,4 @@
-# typescript-react-patterns
+# typescript-react-nextjs-patterns
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8+-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react&logoColor=black)
@@ -56,10 +56,10 @@ Agent: // Uses discriminated union — impossible states are unrepresentable
 
 ```bash
 # Global (all projects)
-git clone https://github.com/leejpsd/typescript-react-patterns.git ~/.claude/skills/typescript-react-patterns
+git clone https://github.com/leejpsd/typescript-react-nextjs-patterns.git ~/.claude/skills/typescript-react-nextjs-patterns
 
 # Project-only
-git clone https://github.com/leejpsd/typescript-react-patterns.git .claude/skills/typescript-react-patterns
+git clone https://github.com/leejpsd/typescript-react-nextjs-patterns.git .claude/skills/typescript-react-nextjs-patterns
 ```
 
 Compatible with Claude Code, Cursor, Codex, Gemini CLI, and any agent reading `SKILL.md`.
@@ -67,7 +67,7 @@ Compatible with Claude Code, Cursor, Codex, Gemini CLI, and any agent reading `S
 ## Structure
 
 ```
-typescript-react-patterns/
+typescript-react-nextjs-patterns/
 ├── SKILL.md                                ← Hub: agent rules, decision guide, checklists
 ├── HARD-RULES.md                           ← Every [HARD RULE] on one page (compaction survival kit)
 ├── rules/                                  ← Pattern references (loaded on demand)
@@ -148,7 +148,7 @@ summarized away mid-task. Three layers deal with this:
         "hooks": [
           {
             "type": "command",
-            "command": "cat .claude/skills/typescript-react-patterns/HARD-RULES.md"
+            "command": "cat .claude/skills/typescript-react-nextjs-patterns/HARD-RULES.md"
           }
         ]
       }

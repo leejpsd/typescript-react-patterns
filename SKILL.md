@@ -1,5 +1,5 @@
 ---
-name: typescript-react-patterns
+name: typescript-react-nextjs-patterns
 description: >
   Production-grade TypeScript reference for React & Next.js frontend development.
   Covers type narrowing, component Props, generic hooks, discriminated unions,
