@@ -25,7 +25,7 @@ A structured reference for AI coding agents assisting frontend engineers with Ty
 1. **Server or client?** Server Components, Server Actions, and Route Handlers have different type constraints than `"use client"` components.
 2. **Runtime validation needed?** Static types do NOT validate API responses, URL params, form data, or localStorage. Data crossing a trust boundary requires Zod or equivalent.
 3. **App Router or Pages Router?** Patterns differ significantly. If unclear, ask.
-4. **TypeScript version?** `satisfies` requires 5.0+. Check before suggesting version-dependent features.
+4. **TypeScript version?** `satisfies` needs 5.0+, `NoInfer` 5.4+, inferred type predicates 5.5+. TS 6.0 is the final JS-based compiler; TS 7 is the Go-native rewrite — ~10x faster, same language, but tooling that consumes the old compiler API may lag.
 5. **Next.js version?** `params` is a `Promise` in 15+. Caching model changed in 16+ (`"use cache"`), and 16 renames `middleware.ts` → `proxy.ts` (Node runtime).
 6. **React version?** 19 makes `ref` a regular prop (`forwardRef` deprecated), renders `<Context>` directly, and replaces `useFormState` with `useActionState`. `useEffectEvent` and `<Activity>` need 19.2+.
 

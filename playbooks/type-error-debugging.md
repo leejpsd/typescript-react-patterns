@@ -29,8 +29,10 @@ Type 'string' is not assignable to type 'number'.
 | `Type 'X' is missing properties from type 'Y': a, b` | Incomplete object | Add missing required fields |
 | `'X' refers to a value, but is being used as a type` | Type/value confusion | Use `typeof X` to get the type |
 | `Object is possibly 'undefined'` | Nullable not narrowed | Add null check before accessing |
-| `Cannot find module 'X'` | Missing declaration | Install `@types/X` or declare module |
+| `Cannot find module 'X'` | Resolution config or missing declaration | Check `moduleResolution: "bundler"` + the package's `exports`/`types` fields first (most libs ship types now); `@types/X` for the stragglers |
 | `Excessive stack depth comparing types` | Circular or deeply recursive type | Simplify, break circular reference |
+
+**TS 5.5+ note**: `.filter()` / `.find()` arrows like `x => x != null` get inferred type predicates — several "add a type guard" fixes above need no hand-written guard anymore.
 
 ---
 
@@ -43,12 +45,13 @@ Type 'string' is not assignable to type 'number'.
 
 ### "Property 'X' does not exist on type 'EventTarget'"
 
-**Cause**: Using `e.target` instead of `e.currentTarget`, or not typing the event.  
+**Cause**: The handler's event type is too loose — `React.FormEvent`, native `Event`, or an extracted function without a type. There `e.target` is bare `EventTarget`. (Inline handlers infer the right type automatically; extraction is what loses it.)  
 **Fix**:
 ```tsx
-// ❌
-<input onChange={(e) => setValue(e.target.value)} />
-// If TS doesn't narrow, explicitly type:
+// ❌ Extracted with a generic event type
+const handleChange = (e: React.FormEvent) => setValue(e.target.value)  // error
+
+// ✅ Type the event for the element, prefer currentTarget
 const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
   setValue(e.currentTarget.value)  // currentTarget is always the element with the handler
 }
@@ -66,8 +69,17 @@ processUser(user)  // now narrowed to User, not User | undefined
 
 ### "'Promise<Element>' is not a valid JSX element" (Next.js Server Components)
 
-**Cause**: Async Server Component in a context that doesn't support it.  
-**Fix**: Ensure you're in App Router and the parent allows async children. Not supported in client components.
+**Cause**: `@types/react` is still on 18 (React 19 types accept async Server Components), or an async component is rendered inside a client component.  
+**Fix**: Upgrade `@types/react` + `@types/react-dom` to 19. Inside client components, don't render async components — pass the promise down and read it with `use(promise)`.
+
+### React 19 upgrade errors
+
+| Error | Fix |
+|-------|-----|
+| `Cannot find namespace 'JSX'` | Global namespace removed → `React.JSX.Element` |
+| `Expected 1 arguments, but got 0` on `useRef()` | 19 types require an initial value: `useRef<T \| null>(null)` |
+| `Property 'ref' does not exist on type '...Props'` | `ref` is a regular prop now — declare `ref?: React.Ref<T>` in Props (18 needed `forwardRef`) |
+| `'useFormState' is deprecated` | Import `useActionState` from `react` instead |
 
 ---
 

@@ -33,9 +33,10 @@ function getPermissions(user: Admin | Guest): string[] {
 ### Custom Type Guards [DEFAULT]
 
 **When to use**: Narrowing logic is complex or reused across files.  
-**When NOT to use**: Simple `typeof`/`in` checks suffice.
+**When NOT to use**: Simple `typeof`/`in` checks suffice — and on TS 5.5+, simple arrows get **inferred type predicates**: `arr.filter(x => x != null)` narrows on its own, so `isNonNullable`-style helpers are mostly obsolete.
 
 ```ts
+// Pre-5.5 only — 5.5+ infers this from the arrow itself
 function isNonNullable<T>(value: T): value is NonNullable<T> {
   return value !== null && value !== undefined
 }
@@ -150,9 +151,9 @@ type Summary = Pick<User, 'id' | 'name'>
 type Theme = 'light' | 'dark'
 const colors: Record<Theme, { bg: string; text: string }> = { ... }
 
-// Filter union
-type Response = { status: 'ok'; data: User } | { status: 'error'; msg: string }
-type Success = Extract<Response, { status: 'ok' }>
+// Filter union (ApiResponse, not Response — don't shadow the DOM global)
+type ApiResponse = { status: 'ok'; data: User } | { status: 'error'; msg: string }
+type Success = Extract<ApiResponse, { status: 'ok' }>
 
 // Function return type
 type FetchReturn = Awaited<ReturnType<typeof fetchUser>>
@@ -198,6 +199,18 @@ function useSomething<T>(): T { ... }
 function getProperty<T extends Record<string, unknown>, K extends keyof T>(obj: T, key: K): T[K] {
   return obj[key]
 }
+```
+
+### NoInfer and const type parameters [SITUATIONAL]
+
+```ts
+// NoInfer (TS 5.4) — exclude one position from inference so it must match the others
+function createMachine<T extends string>(states: T[], initial: NoInfer<T>) { /* ... */ }
+createMachine(['idle', 'running'], 'flying')  // ❌ 'flying' not in 'idle' | 'running'
+
+// const type parameter (TS 5.0) — as const applied by the signature, not the caller
+function tuple<const T extends readonly unknown[]>(values: T): T { return values }
+const pair = tuple(['on', 'off'])  // readonly ['on', 'off'], not string[]
 ```
 
 ---
