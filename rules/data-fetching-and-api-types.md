@@ -14,11 +14,11 @@ Static types do NOT validate runtime data. Every API response, URL param, and ex
 // ❌ Trusting API response
 const user: User = await res.json()  // no guarantee shape matches
 
-// ✅ Parse at the boundary
+// ✅ Parse at the boundary (Zod 4: formats are top-level — z.uuid(), z.email(), z.url())
 const userSchema = z.object({
-  id: z.string().uuid(),
+  id: z.uuid(),
   name: z.string().min(1),
-  email: z.string().email(),
+  email: z.email(),
 })
 type User = z.infer<typeof userSchema>
 
@@ -180,7 +180,7 @@ type UpdateUserInput = z.infer<typeof updateUserSchema>
 
 ```ts
 const envSchema = z.object({
-  NEXT_PUBLIC_API_URL: z.string().url(),
+  NEXT_PUBLIC_API_URL: z.url(),
   DATABASE_URL: z.string().min(1),
   NODE_ENV: z.enum(['development', 'production', 'test']),
 })

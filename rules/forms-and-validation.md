@@ -12,6 +12,7 @@
 - **[HARD RULE]** FormData values are `string | File | null`. Never `as string` without checking.
 - **[DEFAULT]** Schema-first: Zod schema → derive TypeScript type → use in both client and server.
 - **[DEFAULT]** Controlled for complex forms (dynamic validation, dependent fields). Uncontrolled for simple forms.
+- **[DEFAULT]** Zod 4 style: top-level formats (`z.email()`, `z.uuid()`, `z.url()`) and `z.flattenError(err)`. The chained `z.string().email()` / `err.flatten()` forms are deprecated Zod 3 leftovers.
 
 ---
 
@@ -20,7 +21,7 @@
 ```tsx
 const contactSchema = z.object({
   name: z.string().min(1, 'Required'),
-  email: z.string().email('Invalid email'),
+  email: z.email('Invalid email'),
   message: z.string().min(10, 'At least 10 characters'),
 })
 
@@ -69,7 +70,7 @@ function ContactPage() {
 // lib/schemas/contact.ts
 export const contactSchema = z.object({
   name: z.string().min(1, 'Required'),
-  email: z.string().email('Invalid email'),
+  email: z.email('Invalid email'),
   message: z.string().min(10, 'At least 10 characters'),
 })
 
@@ -84,7 +85,7 @@ export async function submitContact(prev: ActionState, formData: FormData): Prom
     message: formData.get('message'),
   })
   if (!parsed.success) {
-    return { success: false, errors: parsed.error.flatten().fieldErrors }
+    return { success: false, errors: z.flattenError(parsed.error).fieldErrors }
   }
   await saveContact(parsed.data)
   return { success: true }

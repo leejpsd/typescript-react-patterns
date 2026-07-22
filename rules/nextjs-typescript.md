@@ -107,7 +107,7 @@ export async function createPost(prev: ActionState, formData: FormData): Promise
   })
 
   if (!parsed.success) {
-    return { success: false, message: 'Validation failed', errors: parsed.error.flatten().fieldErrors }
+    return { success: false, message: 'Validation failed', errors: z.flattenError(parsed.error).fieldErrors }
   }
 
   await db.post.create({ data: parsed.data })
