@@ -11,8 +11,10 @@
 | Symptom | Likely cause | Section |
 |---------|-------------|---------|
 | Infinite re-render loop | Unstable dependency | → Object/Array Dependencies |
+| Effect re-runs whenever a callback prop changes | Function dependency | → Function Dependencies |
 | State value always initial | Stale closure | → Stale Closure |
 | Memory leak / duplicate listeners | Missing cleanup | → Missing Cleanup |
+| Effect runs twice on mount (dev only) | StrictMode remount cycle | → Effect Runs Twice |
 | Effect runs on wrong trigger | Should be event handler | → Effect vs Handler |
 
 ---
@@ -41,7 +43,39 @@ const filters = useMemo(() => ({ page, sort, ...otherStuff }), [page, sort])
 useEffect(() => { fetchUsers(filters) }, [filters])
 ```
 
-**Tradeoff**: Fix 1 is simpler and preferred. Fix 2 is for objects with many fields where destructuring is unwieldy.
+**Tradeoff**: Fix 1 is simpler and preferred. Fix 2 is for objects with many fields where destructuring is unwieldy. (React Compiler auto-memoizes render-created objects, which incidentally stabilizes deps — but don't rely on it for correctness.)
+
+### Function Dependencies
+
+Callback props and inline functions are new references every render too — at least as common a loop source as objects.
+
+```ts
+// ❌ onMessage gets a new identity on every parent render → re-subscribes constantly
+function Chat({ roomId, onMessage }: ChatProps) {
+  useEffect(() => {
+    const socket = connect(roomId)
+    socket.on('message', onMessage)
+    return () => socket.close()
+  }, [roomId, onMessage])
+}
+
+// ✅ React 19.2+: useEffectEvent — always calls the latest onMessage
+// without making it a dependency
+function Chat({ roomId, onMessage }: ChatProps) {
+  const handleMessage = useEffectEvent(onMessage)
+
+  useEffect(() => {
+    const socket = connect(roomId)
+    socket.on('message', (msg: Message) => handleMessage(msg))
+    return () => socket.close()
+  }, [roomId])  // effect events are never listed as deps
+
+  return null
+}
+
+// ✅ Pre-19.2: stabilize at the source — wrap the callback in useCallback
+// where it's defined (the parent), not where it's consumed
+```
 
 ---
 
@@ -74,11 +108,37 @@ useEffect(() => {
 }, [])
 ```
 
-**When updater isn't enough** (need to read current state for logic):
+**When updater isn't enough** (need to read current state/props for logic):
+
 ```ts
-// ✅ Use ref to hold latest value
+// ✅ React 19.2+: useEffectEvent — the canonical stale-closure fix.
+// Reads the latest values, never re-triggers the effect.
+import { useEffectEvent } from 'react'
+
+function Counter() {
+  const [count, setCount] = useState(0)
+
+  const onTick = useEffectEvent(() => {
+    if (count >= 10) return       // always sees the latest count
+    setCount(prev => prev + 1)
+  })
+
+  useEffect(() => {
+    const id = setInterval(() => onTick(), 1000)
+    return () => clearInterval(id)
+  }, [])  // never list effect events as deps; call them only from inside effects
+
+  return <span>{count}</span>
+}
+```
+
+```ts
+// ✅ Pre-19.2 fallback: sync a ref INSIDE an effect.
+// Never write `ref.current = count` in the render body — render-phase ref
+// mutation is impure, unsafe under concurrent rendering, and rejected by
+// React Compiler.
 const countRef = useRef(count)
-countRef.current = count
+useEffect(() => { countRef.current = count }, [count])
 
 useEffect(() => {
   const id = setInterval(() => {
@@ -96,7 +156,8 @@ useEffect(() => {
 **Root cause**: Event listener, timer, or subscription created but never removed.
 
 ```ts
-// ❌ Listeners accumulate on every render
+// ❌ Listener never removed — leaks on unmount, duplicates on remount
+// (StrictMode's dev double-invocation exposes exactly this)
 useEffect(() => {
   window.addEventListener('resize', handleResize)
 }, [])
@@ -125,6 +186,32 @@ useEffect(() => {
 - `WebSocket` / `EventSource` → `.close()`
 - `AbortController` → `.abort()` (for fetch)
 - Subscription (RxJS, Firebase) → `.unsubscribe()` / cleanup callback
+
+---
+
+## Effect Runs Twice (StrictMode)
+
+**Symptom**: "Why does my effect run twice on mount?" — development only, React 18+ under `<StrictMode>`.
+
+React deliberately runs mount → unmount → remount in dev to surface missing cleanups. This is not a bug, and production runs the effect once.
+
+```ts
+// ❌ Suppressing the double-run hides the real problem
+const didRun = useRef(false)
+useEffect(() => {
+  if (didRun.current) return
+  didRun.current = true
+  connect()
+}, [])
+
+// ✅ Make cleanup mirror setup — then the dev remount is harmless
+useEffect(() => {
+  const conn = connect()
+  return () => conn.disconnect()
+}, [])
+```
+
+If the double-run actually breaks something (duplicate POST, double analytics event), the effect is the wrong place for that logic — move it to an event handler, or make the operation idempotent.
 
 ---
 
@@ -166,7 +253,7 @@ function useSearch(query: string) {
         const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`, {
           signal: controller.signal,
         })
-        if (res.ok) setResults(await res.json())
+        if (res.ok) setResults(searchResultsSchema.parse(await res.json()))
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return
         console.error(err)
@@ -188,6 +275,9 @@ function useSearch(query: string) {
 - Timeout debounces rapid typing
 - AbortController cancels in-flight requests on cleanup
 - Cleanup runs before each new effect invocation
+- Response is schema-parsed at the trust boundary, not trusted as `SearchResult[]`
+
+**In production**: server state like this belongs in TanStack Query — `useQuery` keyed on a debounced `query` gets you caching, dedup, and retries for free. This hand-rolled version exists to teach the effect mechanics.
 
 ---
 
@@ -195,8 +285,8 @@ function useSearch(query: string) {
 
 When diagnosing an effect bug:
 
-1. **Identify the symptom** (loop, stale data, leak, wrong trigger)
-2. **Check dependencies** — any objects/arrays? → destructure or memoize
-3. **Check closures** — reading state directly? → use updater or ref
-4. **Check cleanup** — every subscription/listener/timer cleaned up?
+1. **Identify the symptom** (loop, stale data, leak, wrong trigger, dev double-run)
+2. **Check dependencies** — objects/arrays/functions? → destructure, memoize, or `useEffectEvent`
+3. **Check closures** — reading state directly? → updater fn, `useEffectEvent` (19.2+), or effect-synced ref
+4. **Check cleanup** — every subscription/listener/timer cleaned up? (StrictMode double-run is the test)
 5. **Check if it should be an effect at all** — user action? → event handler

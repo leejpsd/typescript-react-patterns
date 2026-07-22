@@ -15,6 +15,9 @@ Start here. Match the symptom to the right resource.
 | TypeScript compile error / red squiggles | → `playbooks/type-error-debugging.md` |
 | "Hydration failed" / text content mismatch | → `playbooks/hydration-issues.md` |
 | Infinite re-render / too many re-renders | → `playbooks/effect-dependency-bugs.md` § Object/Array deps |
+| "Maximum update depth exceeded" | → effect setState loop (`playbooks/effect-dependency-bugs.md`) or setState in render (§ State Update During Render below) |
+| "Cannot update a component while rendering a different component" | → setState called during another component's render — move it to an effect or event handler |
+| Effect runs twice on mount (dev) | → `playbooks/effect-dependency-bugs.md` § Effect Runs Twice (StrictMode) |
 | State value always shows initial | → `playbooks/effect-dependency-bugs.md` § Stale closure |
 | Memory leak / duplicate listeners | → `playbooks/effect-dependency-bugs.md` § Missing cleanup |
 | "X is not serializable" (Next.js) | → Serialization Issues below |
