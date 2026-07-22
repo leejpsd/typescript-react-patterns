@@ -47,7 +47,7 @@ const user = userSchema.parse(await res.json())
 
 **When `as` IS acceptable** (rare):
 - Narrowing after a type guard that TypeScript can't follow (document with comment)
-- DOM element access after a null check: `const el = ref.current as HTMLInputElement` (after `if (!ref.current) return`)
+- `querySelector` results you control: `document.querySelector('#email') as HTMLInputElement | null` — the selector's element type is knowledge TS doesn't have. (A properly typed `useRef<HTMLInputElement>(null)` needs no cast after a null check.)
 - Test mocks where partial objects are intentional
 
 ---
@@ -211,11 +211,13 @@ function QuantityPicker({ productId }: { productId: string }) {
 **Consequence**: Infinite loop, excessive API calls, browser tab freezes.
 
 ```ts
-// ❌ { page, sort } is a new object every render
+// ❌ filters is a new object every render → effect re-runs every render
+// (add a setState inside and it becomes an infinite loop)
 function OrderList({ page, sort }: { page: number; sort: string }) {
+  const filters = { page, sort }
   useEffect(() => {
-    fetchOrders({ page, sort })
-  }, [{ page, sort }])  // ← new object every render → infinite loop
+    fetchOrders(filters)
+  }, [filters])
 }
 
 // ✅ Destructure to primitives
@@ -269,14 +271,13 @@ const MemoCard = React.memo(Card)
 
 ## 11. Type/Runtime Confusion [HARD RULE violation]
 
-**Symptom**: Runtime check never matches. Logic silently skipped.  
+**Symptom**: Compile errors like "'User' only refers to a type, but is being used as a value" — or, in untyped JS, runtime checks that silently never match.  
 **Root cause**: Thinking TypeScript types exist at runtime (they're erased during compilation).
 
 ```ts
-// ❌ Types don't exist at runtime — this is always false
+// ❌ TS rejects both at compile time ('User' is a type, not a value);
+//    in plain JS the first would silently never match
 if (typeof user === 'User') { ... }
-
-// ❌ instanceof doesn't work on interfaces
 if (user instanceof User) { ... }  // User is an interface, not a class
 
 // ✅ Runtime check on actual fields

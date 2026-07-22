@@ -2,7 +2,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8+-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react&logoColor=black)
-![Next.js](https://img.shields.io/badge/Next.js-14+-000?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-15+-000?logo=next.js)
 
 > Production-grade Agent Skill for TypeScript, React, and Next.js.
 
@@ -26,7 +26,7 @@ Agent: const user: User = await res.json()  // ❌ no runtime validation
 ```
 User: "Type this API call"
 Agent:
-  const userSchema = z.object({ id: z.string(), name: z.string(), email: z.string().email() })
+  const userSchema = z.object({ id: z.string(), name: z.string(), email: z.email() })
   type User = z.infer<typeof userSchema>
   const user = userSchema.parse(await res.json())  // ✅ runtime + type safety
 ```
@@ -72,8 +72,8 @@ typescript-react-patterns/
 ├── HARD-RULES.md                           ← Every [HARD RULE] on one page (compaction survival kit)
 ├── rules/                                  ← Pattern references (loaded on demand)
 │   ├── typescript-core.md                     Narrowing, unions, generics, utility types, as const, satisfies
-│   ├── react-typescript-patterns.md           Props, children, events, hooks, context, forwardRef
-│   ├── nextjs-typescript.md                   App Router, params, Server Actions, RSC, Edge, useOptimistic
+│   ├── react-typescript-patterns.md           Props, children, events, refs, hooks, context
+│   ├── nextjs-typescript.md                   App Router, params, Server Actions, RSC, Cache Components, proxy.ts, useOptimistic
 │   ├── component-patterns.md                  Discriminated Props, compound components, modal/dialog, polymorphic
 │   ├── data-fetching-and-api-types.md         Fetch, Zod, TanStack Query, Result<T,E>, pagination, error handling
 │   ├── forms-and-validation.md                Form state, Zod, react-hook-form, Server Actions, multi-step forms
@@ -85,7 +85,7 @@ typescript-react-patterns/
 ├── playbooks/                              ← Step-by-step debugging guides
 │   ├── type-error-debugging.md                Systematic type error resolution
 │   ├── hydration-issues.md                    SSR/CSR mismatch diagnosis flowchart
-│   └── effect-dependency-bugs.md              Loops, stale closures, cleanups, debounce example
+│   └── effect-dependency-bugs.md              Loops, stale closures, useEffectEvent, StrictMode, cleanups
 ├── README.md
 └── LICENSE
 ```
@@ -167,7 +167,7 @@ PRs welcome. Priority areas:
 - Internationalization typing
 - More debugging playbooks (React Query cache, Zustand devtools)
 - Accessibility deep dive (ARIA patterns, focus management)
-- Edge/middleware typing patterns
+- Proxy (middleware) typing patterns
 
 ### How to contribute a new rule
 

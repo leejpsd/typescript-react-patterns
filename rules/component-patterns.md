@@ -67,7 +67,7 @@ switch (props.variant) {
 
 A realistic production modal with proper typing, accessibility, and event handling.
 
-**Tradeoff**: More boilerplate than a simple boolean toggle, but handles edge cases (escape key, backdrop click, focus trap, scroll lock) correctly.
+**Tradeoff**: More boilerplate than a simple boolean toggle, but handles edge cases (escape key, backdrop click, focus trap) correctly. Note: native `<dialog>.showModal()` does NOT lock body scroll — add `body:has(dialog[open]) { overflow: hidden }` in CSS if you need it.
 
 ```tsx
 interface DialogProps {
@@ -128,6 +128,10 @@ function Dialog({ open, onClose, title, children, footer }: DialogProps) {
 // Usage
 function ProductPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const handleDelete = () => {
+    // fire the delete mutation here, then close
+    setIsDeleteOpen(false)
+  }
 
   return (
     <>
@@ -179,17 +183,23 @@ function TabsRoot({ defaultTab, children }: { defaultTab: string; children: Reac
   return (
     // React 19 renders the Context directly (18: <TabsContext.Provider value={...}>)
     <TabsContext value={{ activeTab, setActiveTab }}>
-      <div role="tablist">{children}</div>
+      <div>{children}</div>
     </TabsContext>
   )
 }
 
-// Trigger
+// List — role="tablist" may contain ONLY tabs, never the panels
+function TabsList({ children }: { children: React.ReactNode }) {
+  return <div role="tablist">{children}</div>
+}
+
+// Trigger — arrow-key navigation (roving tabindex): see performance-and-accessibility.md
 function TabsTrigger({ id, children }: { id: string; children: React.ReactNode }) {
   const { activeTab, setActiveTab } = useTabsContext()
   return (
     <button
       role="tab"
+      id={`tab-${id}`}
       aria-selected={activeTab === id}
       aria-controls={`panel-${id}`}
       onClick={() => setActiveTab(id)}
@@ -203,19 +213,19 @@ function TabsTrigger({ id, children }: { id: string; children: React.ReactNode }
 function TabsPanel({ id, children }: { id: string; children: React.ReactNode }) {
   const { activeTab } = useTabsContext()
   if (activeTab !== id) return null
-  return <div role="tabpanel" id={`panel-${id}`}>{children}</div>
+  return <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`}>{children}</div>
 }
 
 // Namespace export
-export const Tabs = { Root: TabsRoot, Trigger: TabsTrigger, Panel: TabsPanel }
+export const Tabs = { Root: TabsRoot, List: TabsList, Trigger: TabsTrigger, Panel: TabsPanel }
 
 // Usage — consumers can compose freely
 <Tabs.Root defaultTab="overview">
-  <div className="tab-bar">
+  <Tabs.List>
     <Tabs.Trigger id="overview">Overview</Tabs.Trigger>
     <Tabs.Trigger id="reviews">Reviews ({reviewCount})</Tabs.Trigger>
     <Tabs.Trigger id="specs">Specifications</Tabs.Trigger>
-  </div>
+  </Tabs.List>
   <Tabs.Panel id="overview"><ProductOverview product={product} /></Tabs.Panel>
   <Tabs.Panel id="reviews"><ReviewList productId={product.id} /></Tabs.Panel>
   <Tabs.Panel id="specs"><SpecsTable specs={product.specs} /></Tabs.Panel>
@@ -257,6 +267,8 @@ interface TextFieldProps {
   onChange?: (value: string) => void
 }
 ```
+
+**⚠️ Mode-switch pitfall**: if `value` flips between a string and `undefined` across renders, React switches the input between controlled and uncontrolled and warns. Controlled inputs must pass `''`, never `undefined`, for "empty".
 
 ---
 

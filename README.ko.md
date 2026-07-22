@@ -3,7 +3,7 @@
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8+-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react&logoColor=black)
-![Next.js](https://img.shields.io/badge/Next.js-14+-000?logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-15+-000?logo=next.js)
 
 > TypeScript, React, Next.js를 위한 실전형 Agent Skill
 
@@ -29,7 +29,7 @@ User: "이 API 호출 타입 잡아줘";
 Agent: const userSchema = z.object({
   id: z.string(),
   name: z.string(),
-  email: z.string().email(),
+  email: z.email(),
 });
 type User = z.infer<typeof userSchema>;
 const user = userSchema.parse(await res.json()); // ✅ 런타임 검증 + 타입 안정성
@@ -76,8 +76,8 @@ typescript-react-patterns/
 ├── HARD-RULES.md                           ← 모든 [HARD RULE]을 한 페이지로 (compaction 생존 키트)
 ├── rules/                                  ← 패턴 레퍼런스 모음 (필요할 때 로드)
 │   ├── typescript-core.md                     narrowing, unions, generics, utility types, as const, satisfies
-│   ├── react-typescript-patterns.md           Props, children, events, hooks, context, forwardRef
-│   ├── nextjs-typescript.md                   App Router, params, Server Actions, RSC, Edge, useOptimistic
+│   ├── react-typescript-patterns.md           Props, children, events, refs, hooks, context
+│   ├── nextjs-typescript.md                   App Router, params, Server Actions, RSC, Cache Components, proxy.ts, useOptimistic
 │   ├── component-patterns.md                  판별 Props, compound components, modal/dialog, polymorphic
 │   ├── data-fetching-and-api-types.md         Fetch, Zod, TanStack Query, Result<T,E>, pagination, error handling
 │   ├── forms-and-validation.md                Form state, Zod, react-hook-form, Server Actions, multi-step forms
@@ -89,7 +89,7 @@ typescript-react-patterns/
 ├── playbooks/                              ← 단계별 디버깅 가이드
 │   ├── type-error-debugging.md                체계적인 타입 에러 해결
 │   ├── hydration-issues.md                    SSR/CSR mismatch 진단 흐름도
-│   └── effect-dependency-bugs.md              loops, stale closures, cleanups, debounce example
+│   └── effect-dependency-bugs.md              loops, stale closures, useEffectEvent, StrictMode, cleanups
 ├── README.md
 ├── README.ko.md
 └── LICENSE
@@ -169,7 +169,7 @@ PR은 언제나 환영합니다. 특히 아래 영역을 우선적으로 보강�
 - Internationalization typing
 - More debugging playbooks (React Query cache, Zustand devtools)
 - Accessibility deep dive (ARIA patterns, focus management)
-- Edge/middleware typing patterns
+- Proxy (middleware) typing patterns
 
 ### 새 규칙을 기여하는 방법
 

@@ -166,10 +166,14 @@ function CheckoutForm() {
     )
   }
   if (step === 'payment') {
+    if (!shipping) {
+      setStep('shipping')  // guard — can't reach payment without shipping data
+      return null
+    }
     return (
       <PaymentForm
         onBack={() => setStep('shipping')}
-        onNext={(data) => { submitOrder(shipping!, data); setStep('review') }}
+        onNext={(data) => { submitOrder(shipping, data); setStep('review') }}
       />
     )
   }

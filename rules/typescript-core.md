@@ -215,9 +215,9 @@ const pair = tuple(['on', 'off'])  // readonly ['on', 'off'], not string[]
 
 ---
 
-## `as` Assertion [HARD RULE: last resort]
+## `as` Assertion [HARD RULE]
 
-Before using `as`, exhaust these alternatives:
+`as` is a last resort. Before using it, exhaust these alternatives:
 1. Type guard (`if`, `in`, `typeof`)
 2. Generic inference
 3. `satisfies`

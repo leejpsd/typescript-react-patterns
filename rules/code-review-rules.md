@@ -15,7 +15,6 @@
 - `as` on external data (API response, URL params, FormData)
 - `!` non-null assertion without prior null check
 - Missing runtime validation at trust boundary
-- `enum` (prefer union types)
 
 **React**
 - `useEffect` with object/array deps (likely infinite loop)
@@ -36,6 +35,7 @@
 ### [PREFERENCE] Mention, don't block
 
 - `type` vs `interface` for objects (prefer interface)
+- `enum` → prefer union types (`anti-patterns.md` §3; escalates to a build error only under `erasableSyntaxOnly`)
 - Handler naming convention (`handleX` vs `onX`)
 - File/folder organization
 - Import ordering
