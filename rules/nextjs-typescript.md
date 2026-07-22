@@ -44,14 +44,17 @@ export default async function Page({ params, searchParams }: PageProps) {
 
 - Server Components are the **default**. Only add `"use client"` when needed.
 - Push `"use client"` **as deep as possible**.
-- Props crossing the boundary **must be JSON-serializable**.
+- Props crossing the boundary **must be RSC-serializable** — which is NOT plain JSON.
 
 | ✅ Can cross boundary | ❌ Cannot cross |
 |----------------------|----------------|
-| string, number, boolean, null | Functions, callbacks |
-| Plain objects, arrays | Class instances |
-| | Date objects (use `.toISOString()`) |
-| | Map, Set, Symbol |
+| Primitives (incl. `bigint`, `undefined`, `NaN`) | Functions that aren't Server Functions |
+| Plain objects, arrays | Class instances (ORM rows, `Decimal`, domain models) |
+| `Date`, `Map`, `Set`, TypedArray, `ArrayBuffer` | Symbols (unless `Symbol.for`) |
+| Promises — resolve on the client with `use()` | Objects with custom prototypes |
+| JSX, Server Functions (`'use server'`) | |
+
+`Date`, `Map`, and `Set` cross the App Router boundary intact — do NOT `.toISOString()` them for serialization's sake. The strict JSON-only rule belongs to the **Pages Router** (`getServerSideProps`), where `Date`/`Map`/`Set`/`undefined` must be converted.
 
 ```tsx
 // ✅ Server component fetches, client island handles interaction
@@ -150,8 +153,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 - Trusting `searchParams` without validation (always `string | string[] | undefined`)
 - `formData.get('x') as string` — could be `null` or `File`
 - `"use client"` at page level → entire tree becomes client
-- Passing functions across the server/client boundary
-- `Date` objects in cross-boundary Props → serialization failure
+- Passing plain callbacks (non-Server-Function) across the server/client boundary
+- Class instances (ORM rows, `Decimal`) in cross-boundary Props → serialization failure
+- Converting `Date` to string "for serialization" in the App Router → unnecessary, loses the type
 - Server-only imports (db, API keys) in client components
 
 ## Review Checklist
@@ -160,7 +164,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 - [ ] searchParams validated, not trusted
 - [ ] Server Actions validate FormData with Zod
 - [ ] `"use client"` only where needed, as deep as possible
-- [ ] Cross-boundary Props are JSON-serializable
+- [ ] Cross-boundary Props are RSC-serializable (no plain callbacks or class instances)
 - [ ] `import 'server-only'` on sensitive modules
 
 ---

@@ -159,7 +159,7 @@ Before generating TypeScript/React/Next.js code:
 - [ ] `params` and `searchParams` awaited
 - [ ] Server Actions validate FormData with Zod
 - [ ] Sensitive code protected with `import 'server-only'`
-- [ ] Cross-boundary Props are JSON-serializable (no functions, Dates, Maps)
+- [ ] Cross-boundary Props are RSC-serializable (no plain callbacks or class instances; `Date`/`Map`/`Set`/`Promise` are fine)
 
 **Accessibility**
 - [ ] Form inputs have associated labels
@@ -179,7 +179,7 @@ Before generating TypeScript/React/Next.js code:
 - Missing `useEffect` cleanup
 - Server data copied into `useState`
 - `"use client"` at page/layout level
-- Functions passed across server/client boundary
+- Non-Server-Function callbacks or class instances passed across server/client boundary
 - `params`/`searchParams` not awaited (Next.js 15+)
 - Server Action without FormData validation
 

@@ -48,8 +48,9 @@ Source: `rules/nextjs-typescript.md`
 
 - 15+: `params` and `searchParams` are Promises — await them.
 - Server Components are the default; push `"use client"` as deep as possible.
-- Props crossing the server/client boundary must be JSON-serializable
-  (no functions, class instances, Date, Map, Set).
+- Props crossing the server/client boundary must be RSC-serializable: plain
+  callbacks and class instances can't cross; `Date`, `Map`, `Set`, TypedArrays,
+  and Promises can. Pages Router `getServerSideProps` is stricter — JSON only.
 - Protect server-only modules with `import 'server-only'`.
 - Middleware runs on Web APIs only — no Node.js APIs.
 

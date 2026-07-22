@@ -27,37 +27,42 @@ Start here. Match the symptom to the right resource.
 
 ## Serialization Issues (Next.js Server → Client)
 
-**Symptom**: Error when passing props from Server Component to Client Component, or during JSON serialization.
+**Symptom**: Error when passing props from Server Component to Client Component, or from `getServerSideProps`.
 
-### Diagnosis
+**First question: which router?** The rules are different.
 
-1. **Identify the non-serializable value** — error message usually names the prop.
-2. **Match to fix**:
+### App Router (RSC serialization — NOT plain JSON)
+
+`Date`, `Map`, `Set`, `bigint`, `undefined`, TypedArrays, and Promises all cross the boundary intact — do NOT convert them. What actually fails:
 
 | Value type | Fix |
 |-----------|-----|
-| Function / callback | Use Server Action (`"use server"`) or move logic to client |
-| `Date` object | `.toISOString()` before passing → `new Date(str)` on client |
-| `Map` | `Array.from(map.entries())` → `new Map(entries)` on client |
-| `Set` | `Array.from(set)` → `new Set(arr)` on client |
-| Class instance | Extract plain object: `{ ...instance }` or explicit mapping |
-| `undefined` in array | Replace with `null` (JSON drops `undefined`) |
-| `BigInt` | `.toString()` → `BigInt(str)` on client |
+| Function / callback | Pass a Server Function (`'use server'`) or move the handler into the client component |
+| Class instance (ORM row, `Decimal`, domain model) | Map to a plain object/primitive before passing |
+| Symbol | Only `Symbol.for(...)` survives — otherwise restructure |
+| Promise | Fine to pass — resolve with `use(promise)` in the client component |
 
-### Example
+### Pages Router (`getServerSideProps` — strict JSON)
+
+| Value type | Fix |
+|-----------|-----|
+| `Date` | `.toISOString()` → `new Date(str)` on client |
+| `Map` / `Set` | `Array.from(...)` → reconstruct on client |
+| `undefined` | Omit the key or use `null` (JSON drops `undefined` object keys) |
+| `BigInt` | `.toString()` → `BigInt(str)` on client |
+| Class instance | Extract plain object |
+
+### Example (App Router)
 
 ```tsx
-// ❌
-<ClientComponent createdAt={product.createdAt} />  // Date object
+// ❌ Class instance crosses the boundary
+<ClientPrice amount={product.price} />              // price: Prisma.Decimal → error
 
-// ✅
-<ClientComponent createdAt={product.createdAt.toISOString()} />
+// ✅ Map to a plain value in the Server Component
+<ClientPrice amount={product.price.toNumber()} />
 
-// Client side
-function ClientComponent({ createdAt }: { createdAt: string }) {
-  const date = new Date(createdAt)  // reconstruct from ISO string
-  return <time dateTime={createdAt}>{date.toLocaleDateString()}</time>
-}
+// ✅ Date needs NO conversion in the App Router
+<ClientComponent createdAt={product.createdAt} />   // Date crosses intact
 ```
 
 ---
