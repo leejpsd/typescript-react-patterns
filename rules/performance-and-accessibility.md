@@ -8,9 +8,16 @@
 
 ## Memoization [SITUATIONAL]
 
+### First: is React Compiler enabled?
+
+React Compiler is a **build-time plugin** (stable 1.0), not part of React itself — check for `babel-plugin-react-compiler` / `reactCompiler: true` before advising:
+
+- **Compiler enabled** → it auto-memoizes components, values, and callbacks. Manual `useMemo`/`useCallback`/`React.memo` is noise — flag it in review rather than adding more.
+- **No compiler** → the rules below apply.
+
 ### [DEFAULT] Don't memoize by default
 
-React Compiler (19+) handles most memoization. Manual memos add complexity.
+Manual memos add complexity. Restructure first.
 
 ### [DEFAULT] Restructure before memoizing
 
@@ -87,6 +94,33 @@ useEffect(() => { fetch({ page, sort }) }, [page, sort])
 
 ---
 
+## Keeping Input Responsive: useTransition / useDeferredValue [SITUATIONAL]
+
+**When to use**: typing or clicking lags because each update re-renders something expensive. Memoization can't help when the update itself is big — mark it non-urgent instead.
+
+```tsx
+// useDeferredValue — you RECEIVE the value; expensive subtree lags behind the input
+function Search() {
+  const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
+
+  return (
+    <>
+      <input value={query} onChange={(e) => setQuery(e.target.value)} />
+      <SearchResults query={deferredQuery} />   {/* low-priority render */}
+    </>
+  )
+}
+
+// useTransition — you OWN the setState (tab switch, pagination)
+const [isPending, startTransition] = useTransition()
+const selectTab = (tab: TabId) => startTransition(() => setActiveTab(tab))
+```
+
+Both only pay off when the expensive child is memoized (or compiled) so the urgent render can skip it. React 19.2's `<Activity mode={visible ? 'visible' : 'hidden'}>` complements this for tabs — hidden trees keep state and DOM, so switching back is instant.
+
+---
+
 ## Accessibility [HARD RULE where noted]
 
 ### Forms [HARD RULE]
@@ -139,6 +173,7 @@ useEffect(() => { fetch({ page, sort }) }, [page, sort])
 
 ## Review Checklist
 
+- [ ] React Compiler project? Then flag *manual* memoization as removable — don't demand more of it
 - [ ] No premature `React.memo`/`useMemo`/`useCallback`
 - [ ] State lives as close to usage as possible
 - [ ] No new objects in render passed to memoized children
@@ -384,6 +419,8 @@ const ProductCard = React.memo(function ProductCard({
 
 **Why NOT to memo `ProductList` itself**: It re-renders when `products` array changes — that's correct behavior.
 
+**200+ rows? Virtualize instead of memoizing.** Render only the visible window with `@tanstack/react-virtual` (or `virtua`). Memo makes 1,000 rows re-render cheaply; virtualization stops them from being in the DOM at all. CSS `content-visibility: auto` is a lighter half-step for long static lists.
+
 ---
 
 ## Common Bug Patterns (Detailed)
@@ -432,8 +469,9 @@ const ProductCard = React.memo(function ProductCard({
 When helping with performance:
 1. **"It's slow"** → Profile first. Don't guess. React DevTools Profiler or Chrome Performance tab.
 2. **Re-render issue?** → Check if state can be moved down. Restructure before memoizing.
-3. **Large list?** → `React.memo` on list items + stable key + `loading="lazy"` on images.
-4. **Suggesting memo?** → Verify props are actually stable. If not, memo is useless.
+3. **Input lag on heavy updates?** → `useDeferredValue` (received value) or `useTransition` (owned setState).
+4. **Large list?** → memo on items + stable keys; 200+ rows → virtualize; `loading="lazy"` on images.
+5. **Suggesting memo?** → First check if React Compiler is enabled (then don't). Otherwise verify props are actually stable.
 
 When helping with accessibility:
 1. **Form?** → Every input needs a label. Errors need `role="alert"`.
