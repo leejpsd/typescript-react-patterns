@@ -1,6 +1,6 @@
 # React + TypeScript Patterns
 
-> **Scope**: Props, children, events, hooks, context, forwardRef  
+> **Scope**: Props, children, events, refs, hooks, context  
 > **Consult when**: Typing any React component, hook, or context  
 > **See also**: → `component-patterns.md` (advanced patterns), → `typescript-core.md` (generics)
 
@@ -49,22 +49,42 @@ interface CardProps {
   title: string
 }
 
-// ❌ JSX.Element — too narrow
+// ❌ JSX.Element — too narrow, and React 19 removed the global JSX namespace
+// (if you truly need the element type, it's React.JSX.Element now)
 interface CardProps { children: JSX.Element }
 ```
 
 ---
 
-## forwardRef [DEFAULT]
+## Refs to DOM Elements [DEFAULT]
 
 **When to use**: Parent needs DOM access (focus, measurement, scroll-to, animation).
+
+**React 19+**: `ref` is a regular prop on function components — no wrapper needed.
 
 ```tsx
 interface InputProps extends React.ComponentPropsWithoutRef<'input'> {
   label: string
   error?: string
+  ref?: React.Ref<HTMLInputElement>
 }
 
+function Input({ label, error, ref, ...rest }: InputProps) {
+  return (
+    <div>
+      <label>{label}</label>
+      <input ref={ref} aria-invalid={!!error} {...rest} />
+      {error && <span role="alert">{error}</span>}
+    </div>
+  )
+}
+```
+
+### forwardRef [SITUATIONAL — React 18 codebases only]
+
+Deprecated in React 19 (ref-as-prop replaces it, removal planned), still required in 18:
+
+```tsx
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
   ({ label, error, ...rest }, ref) => (
     <div>
@@ -74,12 +94,10 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     </div>
   )
 )
-Input.displayName = 'Input'
+Input.displayName = 'Input'  // needed for DevTools with forwardRef
 ```
 
-**Key detail**: Use `ComponentPropsWithoutRef` (not `WithRef`) — `forwardRef` handles ref separately.
-
-**Common bug**: Missing `displayName` → poor DevTools experience.
+**Key detail**: Use `ComponentPropsWithoutRef` (not `WithRef`) — the ref arrives separately in both variants. Check the project's React version before choosing; don't wrap in `forwardRef` on 19+.
 
 ---
 
@@ -174,6 +192,18 @@ function useTheme(): ThemeContextValue {
 }
 ```
 
+**React 19**: render the Context itself as the provider, and use `use()` when the read is conditional:
+
+```tsx
+// 19+ provider syntax (18: <ThemeContext.Provider value={...}>)
+<ThemeContext value={{ theme, toggleTheme }}>{children}</ThemeContext>
+
+// use() may be called conditionally — useContext may not
+if (isEmbedded) {
+  const theme = use(ThemeContext)
+}
+```
+
 **Common bug**: `createContext(undefined)` without null check → silent undefined access.
 
 ---
@@ -218,7 +248,8 @@ function Select<T>({ items, value, onChange, getLabel, getKey, placeholder }: Se
 
 - `ReturnType<typeof useX>` as Props → couples UI to hook implementation
 - All Props optional when actually required → null checks everywhere
-- `JSX.Element` for children → breaks with strings, null, fragments
+- `JSX.Element` for children → breaks with strings, null, fragments (and the global namespace is gone in 19)
+- `forwardRef` in React 19 code → unnecessary wrapper; `ref` is a prop now
 - `ComponentPropsWithRef` with `forwardRef` → double ref conflict
 - Missing `...rest` spread → native attributes silently ignored
 - Context without null check → silent undefined access downstream
@@ -229,7 +260,7 @@ function Select<T>({ items, value, onChange, getLabel, getKey, placeholder }: Se
 - [ ] `children: React.ReactNode` (not `JSX.Element`)
 - [ ] Only truly optional props have `?`
 - [ ] `...rest` spread on underlying HTML element
-- [ ] `displayName` on forwardRef components
+- [ ] React 19: `ref` as a plain prop (no `forwardRef`); React 18: `forwardRef` + `displayName`
 - [ ] Context hook throws on missing provider
 - [ ] Event handler Props expose values, not events
 - [ ] Generic hooks have inferable T from arguments

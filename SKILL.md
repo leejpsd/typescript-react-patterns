@@ -27,6 +27,7 @@ A structured reference for AI coding agents assisting frontend engineers with Ty
 3. **App Router or Pages Router?** Patterns differ significantly. If unclear, ask.
 4. **TypeScript version?** `satisfies` requires 5.0+. Check before suggesting version-dependent features.
 5. **Next.js version?** `params` is a `Promise` in 15+. Caching model changed in 16+ (`"use cache"`), and 16 renames `middleware.ts` → `proxy.ts` (Node runtime).
+6. **React version?** 19 makes `ref` a regular prop (`forwardRef` deprecated), renders `<Context>` directly, and replaces `useFormState` with `useActionState`. `useEffectEvent` and `<Activity>` need 19.2+.
 
 ### Assumptions the agent must NOT make:
 
@@ -198,7 +199,7 @@ Before generating TypeScript/React/Next.js code:
 |------|-------|
 | `HARD-RULES.md` | All [HARD RULE]s in one page — compaction recovery, CLAUDE.md embedding, hook injection |
 | `typescript-core.md` | Narrowing, unions, generics, utility types, inference, `unknown` vs `any`, `as const`, `satisfies` |
-| `react-typescript-patterns.md` | Props, children, events, hooks, context, forwardRef |
+| `react-typescript-patterns.md` | Props, children, events, refs (19 ref-as-prop / 18 forwardRef), hooks, context |
 | `nextjs-typescript.md` | App Router types, params, searchParams, Server Actions, RSC boundaries, metadata |
 | `component-patterns.md` | Discriminated union Props, compound components, controlled/uncontrolled, polymorphic |
 | `data-fetching-and-api-types.md` | Fetch typing, Zod validation, TanStack Query, safe response handling |
@@ -207,7 +208,7 @@ Before generating TypeScript/React/Next.js code:
 | `performance-and-accessibility.md` | Memoization tradeoffs, effect stability, semantic HTML, ARIA patterns |
 | `debugging-checklists.md` | Quick diagnosis router, serialization issues, null access, re-render errors |
 | `code-review-rules.md` | Risk vs preference, architecture smells, review comment templates |
-| `anti-patterns.md` | 12 common mistakes with root causes and fixes |
+| `anti-patterns.md` | 13 common mistakes with root causes and fixes |
 
 ### `playbooks/` — Step-by-step debugging guides (consult when diagnosing specific bugs)
 

@@ -177,9 +177,10 @@ function useTabsContext(): TabsContextValue {
 function TabsRoot({ defaultTab, children }: { defaultTab: string; children: React.ReactNode }) {
   const [activeTab, setActiveTab] = useState(defaultTab)
   return (
-    <TabsContext.Provider value={{ activeTab, setActiveTab }}>
+    // React 19 renders the Context directly (18: <TabsContext.Provider value={...}>)
+    <TabsContext value={{ activeTab, setActiveTab }}>
       <div role="tablist">{children}</div>
-    </TabsContext.Provider>
+    </TabsContext>
   )
 }
 

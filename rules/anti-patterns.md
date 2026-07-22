@@ -312,6 +312,24 @@ export const db = new PrismaClient()
 
 ---
 
+## 13. Legacy React APIs in React 19 Code [DEFAULT violation]
+
+**Symptom**: New code in a React 19 project still uses pre-19 wrappers.  
+**Root cause**: Snippets and habits (and training data) frozen on React 18.  
+**Consequence**: Deprecation warnings, pointless indirection, harder future upgrades.
+
+| Legacy (React 18) | React 19+ |
+|-------------------|-----------|
+| `React.forwardRef((props, ref) => …)` | `ref` is a regular prop |
+| `<Ctx.Provider value={v}>` | `<Ctx value={v}>` |
+| `useFormState` (react-dom) | `useActionState` (react) |
+| `useContext` for a conditional read | `use(Ctx)` — callable inside conditions |
+| Reading `element.ref` | Removed — refs travel as props |
+
+**Check the React version first** — in an 18 codebase the left column is correct, not legacy.
+
+---
+
 ## Review Checklist
 
 - [ ] Search for `any` — each needs justification or replacement

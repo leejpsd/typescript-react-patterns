@@ -27,7 +27,7 @@
 - `params`/`searchParams` not awaited (15+)
 - Server Action without FormData validation
 - Server-only import in client component
-- Functions in cross-boundary Props
+- Plain callbacks in cross-boundary Props (passing a `'use server'` Server Action as a prop is fine)
 
 **Performance**
 - `React.memo` on component receiving new objects every render
@@ -40,6 +40,7 @@
 - File/folder organization
 - Import ordering
 - Formatting (should be handled by Prettier, not review)
+- Legacy React APIs in a 19+ project: `forwardRef` → ref prop, `useFormState` → `useActionState`, `<Ctx.Provider>` → `<Ctx>` (see `anti-patterns.md` §13)
 
 ---
 

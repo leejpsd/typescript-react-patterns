@@ -85,7 +85,7 @@ typescript-react-patterns/
 │   ├── performance-and-accessibility.md       메모이제이션, effects, semantic HTML, ARIA, focus management
 │   ├── debugging-checklists.md                빠른 진단 라우터, serialization, null access
 │   ├── code-review-rules.md                   risk vs preference, architecture smells, comment templates
-│   └── anti-patterns.md                       흔한 실수 12가지와 원인, 해결법
+│   └── anti-patterns.md                       흔한 실수 13가지와 원인, 해결법
 ├── playbooks/                              ← 단계별 디버깅 가이드
 │   ├── type-error-debugging.md                체계적인 타입 에러 해결
 │   ├── hydration-issues.md                    SSR/CSR mismatch 진단 흐름도

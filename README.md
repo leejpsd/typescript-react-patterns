@@ -81,7 +81,7 @@ typescript-react-patterns/
 │   ├── performance-and-accessibility.md       Memoization, effects, semantic HTML, ARIA, focus management
 │   ├── debugging-checklists.md                Quick diagnosis router, serialization, null access
 │   ├── code-review-rules.md                   Risk vs preference, architecture smells, comment templates
-│   └── anti-patterns.md                       12 common mistakes with root causes and fixes
+│   └── anti-patterns.md                       13 common mistakes with root causes and fixes
 ├── playbooks/                              ← Step-by-step debugging guides
 │   ├── type-error-debugging.md                Systematic type error resolution
 │   ├── hydration-issues.md                    SSR/CSR mismatch diagnosis flowchart
