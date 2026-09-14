@@ -132,6 +132,8 @@ Is there a measured performance problem?
 | **[DEFAULT]** | Recommended unless you have a documented reason to deviate. | "Use `interface` for Props" |
 | **[SITUATIONAL]** | Depends on context. Both options are valid. Explain your choice. | "Polymorphic components — only for design-system foundations" |
 
+When you deviate from a **[DEFAULT]**, write the reason where a later session will find it — a one-line comment at the deviation site or in the commit message — since compaction and new sessions won't remember it.
+
 ---
 
 ## Code Generation Checklist
